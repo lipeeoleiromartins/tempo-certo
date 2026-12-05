@@ -6,11 +6,11 @@
     },
     {
       "source": "/evento",
-      "destination": "/evento.html"
+      "destination": "/public/evento.html"
     },
     {
       "source": "/",
-      "destination": "/index.html"
+      "destination": "/public/index.html"
     }
   ]
 }
