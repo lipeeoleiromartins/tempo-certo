@@ -80,7 +80,6 @@
         animation: pulseGlow 2s infinite ease-in-out;
       }
 
-      /* Fundo escuro com imagem urbana noturna/clima bem visível */
       html.dark body {
         background-color: #050811;
         background-image:
@@ -96,7 +95,6 @@
         background-attachment: fixed;
       }
 
-      /* Fundo claro limpo quando alternar tema */
       html:not(.dark) body {
         background-color: #e2e8f0;
         background-image:
@@ -157,22 +155,81 @@
       </header>
 
       <!-- Busca de Localização -->
-      <form id="form-busca" class="flex gap-2">
-        <input
-          id="input-cidade"
-          type="text"
-          value="Diadema"
-          placeholder="Digite a cidade (ex: Diadema, São Paulo, Rio Grande)..."
-          required
-          class="flex-1 px-4 py-3.5 rounded-2xl bg-white/95 dark:bg-slate-950/80 backdrop-blur-md border border-slate-300 dark:border-slate-700/90 text-slate-900 dark:text-white placeholder:text-slate-400 shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
-        />
-        <button
-          type="submit"
-          class="px-6 py-3.5 rounded-2xl font-bold bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 shadow-lg shadow-sky-500/25 hover:-translate-y-0.5 active:translate-y-0 transition"
+      <div class="relative space-y-2">
+        <form id="form-busca" class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="input-cidade"
+            type="text"
+            value="Diadema"
+            autocomplete="off"
+            placeholder="Digite a cidade (ex: Diadema, São Paulo, Rio Grande)..."
+            required
+            class="flex-1 px-4 py-3.5 rounded-2xl bg-white/95 dark:bg-slate-950/80 backdrop-blur-md border border-slate-300 dark:border-slate-700/90 text-slate-900 dark:text-white placeholder:text-slate-400 shadow-lg focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+          />
+          <div class="flex gap-2">
+            <button
+              id="btn-minha-localizacao"
+              type="button"
+              class="px-4 py-3.5 rounded-2xl text-sm font-bold bg-white/90 dark:bg-slate-900/90 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 shadow-lg transition"
+              title="Usar minha localização atual"
+            >
+              📍 Meu local
+            </button>
+            <button
+              type="submit"
+              class="px-6 py-3.5 rounded-2xl font-bold bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 shadow-lg shadow-sky-500/25 hover:-translate-y-0.5 active:translate-y-0 transition"
+            >
+              Consultar
+            </button>
+          </div>
+        </form>
+
+        <!-- Sugestões ao digitar -->
+        <div
+          id="lista-sugestoes"
+          class="hidden rounded-2xl bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border border-slate-300 dark:border-slate-700 shadow-2xl overflow-hidden divide-y divide-slate-200/80 dark:divide-slate-800/80"
+        ></div>
+      </div>
+
+      <!-- Atalhos Rápidos de Cidades -->
+      <div
+        class="flex flex-wrap items-center gap-2 px-1"
+        aria-label="Cidades frequentes"
+      >
+        <span
+          class="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1"
         >
-          Consultar
+          Atalhos:
+        </span>
+        <button
+          type="button"
+          data-cidade="Diadema"
+          class="btn-cidade-rapida px-3 py-1.5 rounded-xl text-xs font-bold bg-white/85 dark:bg-slate-950/75 hover:bg-sky-500/20 dark:hover:bg-sky-500/20 text-slate-800 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700/80 hover:border-sky-500 transition"
+        >
+          Diadema
         </button>
-      </form>
+        <button
+          type="button"
+          data-cidade="São Bernardo do Campo"
+          class="btn-cidade-rapida px-3 py-1.5 rounded-xl text-xs font-bold bg-white/85 dark:bg-slate-950/75 hover:bg-sky-500/20 dark:hover:bg-sky-500/20 text-slate-800 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700/80 hover:border-sky-500 transition"
+        >
+          São Bernardo
+        </button>
+        <button
+          type="button"
+          data-cidade="São Paulo"
+          class="btn-cidade-rapida px-3 py-1.5 rounded-xl text-xs font-bold bg-white/85 dark:bg-slate-950/75 hover:bg-sky-500/20 dark:hover:bg-sky-500/20 text-slate-800 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700/80 hover:border-sky-500 transition"
+        >
+          São Paulo
+        </button>
+        <button
+          type="button"
+          data-cidade="Rio Grande"
+          class="btn-cidade-rapida px-3 py-1.5 rounded-xl text-xs font-bold bg-white/85 dark:bg-slate-950/75 hover:bg-sky-500/20 dark:hover:bg-sky-500/20 text-slate-800 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700/80 hover:border-sky-500 transition"
+        >
+          Rio Grande, RS
+        </button>
+      </div>
 
       <!-- Seletor de Modo -->
       <nav
@@ -433,10 +490,15 @@
       };
 
       let dadosAtual = null;
+      let timerSugestoes = null;
 
       const btnTema = document.getElementById("btn-tema");
       const formBusca = document.getElementById("form-busca");
       const inputCidade = document.getElementById("input-cidade");
+      const btnMinhaLocalizacao = document.getElementById(
+        "btn-minha-localizacao",
+      );
+      const listaSugestoes = document.getElementById("lista-sugestoes");
       const tabEntregas = document.getElementById("tab-entregas");
       const tabEventos = document.getElementById("tab-eventos");
       const painelEntregas = document.getElementById("painel-entregas");
@@ -656,16 +718,92 @@
         }
       });
 
-      async function carregarClima(cidade) {
+      function esconderSugestoes() {
+        listaSugestoes.classList.add("hidden");
+        listaSugestoes.innerHTML = "";
+      }
+
+      async function buscarSugestoes(termo) {
+        if (termo.length < 2) {
+          esconderSugestoes();
+          return;
+        }
+        try {
+          const res = await fetch(
+            `/api/clima?sugerir=${encodeURIComponent(termo)}`,
+          );
+          const data = await res.json();
+          const sugestoes = data.sugestoes || [];
+          if (!res.ok || !sugestoes.length) {
+            esconderSugestoes();
+            return;
+          }
+
+          listaSugestoes.innerHTML = sugestoes
+            .map((item) => {
+              const complemento = [item.estado, item.pais]
+                .filter(Boolean)
+                .join(" — ");
+              return `
+                <button
+                  type="button"
+                  data-cidade="${escapeHtml(item.nome)}"
+                  class="w-full px-4 py-2.5 text-left text-sm flex items-center justify-between gap-2 hover:bg-sky-500/15 transition"
+                >
+                  <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(item.nome)}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(complemento)}</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          listaSugestoes.classList.remove("hidden");
+
+          listaSugestoes.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const escolhida = btn.dataset.cidade;
+              inputCidade.value = escolhida;
+              esconderSugestoes();
+              carregarClima({ cidade: escolhida });
+            });
+          });
+        } catch {
+          esconderSugestoes();
+        }
+      }
+
+      inputCidade.addEventListener("input", () => {
+        clearTimeout(timerSugestoes);
+        const termo = inputCidade.value.trim();
+        timerSugestoes = setTimeout(() => buscarSugestoes(termo), 220);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !formBusca.contains(e.target) &&
+          !listaSugestoes.contains(e.target)
+        ) {
+          esconderSugestoes();
+        }
+      });
+
+      async function carregarClima({
+        cidade = "Diadema",
+        lat = null,
+        lon = null,
+      } = {}) {
         const textoLocal = document.getElementById("texto-local");
         const textoStatus = document.getElementById("texto-status");
         const diaSelecionado = Number(selectDiaEvento.value || 0);
         textoStatus.textContent = "Atualizando...";
 
+        const query =
+          lat !== null && lon !== null
+            ? `lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
+            : `cidade=${encodeURIComponent(cidade)}`;
+
         try {
-          const res = await fetch(
-            `/api/clima?cidade=${encodeURIComponent(cidade)}`,
-          );
+          const res = await fetch(`/api/clima?${query}`);
           const data = await res.json();
 
           if (!res.ok) {
@@ -676,8 +814,12 @@
           }
 
           dadosAtual = data;
+          inputCidade.value = data.local.nome || cidade;
           const estadoTxt = data.local.estado ? `, ${data.local.estado}` : "";
-          textoLocal.textContent = `📍 ${data.local.nome}${estadoTxt}`;
+          const horaTxt = data.hora_referencia
+            ? ` • ${data.hora_referencia}`
+            : "";
+          textoLocal.textContent = `📍 ${data.local.nome}${estadoTxt}${horaTxt}`;
           textoStatus.textContent = `Lat ${data.local.lat.toFixed(2)}, Lon ${data.local.lon.toFixed(2)}`;
 
           renderLogistica(data.logistica);
@@ -688,6 +830,31 @@
         }
       }
 
+      btnMinhaLocalizacao.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          document.getElementById("texto-local").textContent =
+            "Geolocalização não suportada neste navegador.";
+          return;
+        }
+        document.getElementById("texto-status").textContent = "Localizando...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            esconderSugestoes();
+            carregarClima({
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+            });
+          },
+          () => {
+            document.getElementById("texto-status").textContent =
+              "Permissão negada";
+            document.getElementById("texto-local").textContent =
+              "Permita o acesso à localização ou digite a cidade acima.";
+          },
+          { timeout: 8000 },
+        );
+      });
+
       const cidadeInicial = new URLSearchParams(window.location.search).get(
         "cidade",
       );
@@ -697,8 +864,19 @@
 
       formBusca.addEventListener("submit", (e) => {
         e.preventDefault();
+        esconderSugestoes();
         const cidade = inputCidade.value.trim();
-        if (cidade) carregarClima(cidade);
+        if (cidade) carregarClima({ cidade });
+      });
+
+      document.querySelectorAll(".btn-cidade-rapida").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cidadeEscolhida = btn.dataset.cidade;
+          if (!cidadeEscolhida) return;
+          esconderSugestoes();
+          inputCidade.value = cidadeEscolhida;
+          carregarClima({ cidade: cidadeEscolhida });
+        });
       });
 
       if ("serviceWorker" in navigator) {
@@ -707,7 +885,7 @@
         });
       }
 
-      carregarClima(inputCidade.value);
+      carregarClima({ cidade: inputCidade.value });
     </script>
   </body>
 </html>
