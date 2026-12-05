@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, quote
 from urllib.request import urlopen, Request
+from datetime import datetime
 import json
 import time
 
@@ -18,13 +19,27 @@ def fetch_json(url):
 def buscar_coordenadas(cidade):
     url = (
         f"https://geocoding-api.open-meteo.com/v1/search"
-        f"?name={quote(cidade)}&count=1&language=pt&format=json"
+        f"?name={quote(cidade)}&count=10&language=pt&format=json"
     )
     dados = fetch_json(url)
-    resultados = dados.get("results")
+    resultados = dados.get("results") or []
     if not resultados:
         return None
-    local = resultados[0]
+
+    # Prioriza resultados do Brasil quando o termo não cita explicitamente outro país
+    termo_lower = cidade.strip().lower()
+    brasil_matches = [
+        r for r in resultados if (r.get("country_code") or "").upper() == "BR"
+    ]
+
+    if brasil_matches:
+        exatos_br = [
+            r for r in brasil_matches if (r.get("name") or "").lower() == termo_lower
+        ]
+        local = exatos_br[0] if exatos_br else brasil_matches[0]
+    else:
+        local = resultados[0]
+
     return {
         "nome": local.get("name"),
         "estado": local.get("admin1", ""),
@@ -34,39 +49,68 @@ def buscar_coordenadas(cidade):
     }
 
 
-def calcular_logistica(hourly):
-    """Analisa as próximas 6 horas para motoboys e entregas."""
-    chuvas_mm = hourly["precipitation"][:6]
-    probs = hourly["precipitation_probability"][:6]
-    rajadas = hourly["wind_gusts_10m"][:6]
-    temps = hourly["temperature_2m"][:6]
-    horas = hourly["time"][:6]
+def indice_hora_atual(horas, utc_offset_seconds=0):
+    """Encontra o primeiro índice horário igual ou posterior ao horário local atual."""
+    if not horas:
+        return 0
+
+    # Usa o horário atual deslocado pelo fuso da resposta do Open-Meteo
+    agora_local = datetime.utcfromtimestamp(time.time() + int(utc_offset_seconds or 0))
+    chave_hora_atual = agora_local.strftime("%Y-%m-%dT%H:00")
+
+    for idx, h in enumerate(horas):
+        if h >= chave_hora_atual:
+            return idx
+
+    return max(0, len(horas) - 6)
+
+
+def calcular_logistica(hourly, utc_offset_seconds=0):
+    """Analisa as próximas 6 horas a partir da hora local atual."""
+    horas_all = hourly["time"]
+    start = indice_hora_atual(horas_all, utc_offset_seconds)
+    end = start + 6
+
+    chuvas_mm = hourly["precipitation"][start:end]
+    probs = hourly["precipitation_probability"][start:end]
+    rajadas = hourly["wind_gusts_10m"][start:end]
+    temps = hourly["temperature_2m"][start:end]
+    horas = horas_all[start:end]
+
+    if not horas:
+        chuvas_mm = hourly["precipitation"][:6]
+        probs = hourly["precipitation_probability"][:6]
+        rajadas = hourly["wind_gusts_10m"][:6]
+        temps = hourly["temperature_2m"][:6]
+        horas = horas_all[:6]
 
     max_chuva = max(chuvas_mm)
     max_prob = max(probs)
     max_vento = max(rajadas)
+    min_temp = round(min(temps))
+    max_temp = round(max(temps))
 
-    # 1. Semáforo de Pista
+    # 1. Semáforo de Pista com leitura exata da janela
     if max_chuva >= 5.0 or max_vento >= 50.0:
         status = "VERMELHO"
         titulo = "ALERTA DE PISTA & VENTO"
         resumo = (
-            f"Chuva forte ({max_chuva:.1f} mm/h) ou rajadas de {max_vento:.0f} km/h "
-            "nas próximas 6h. Risco elevado de alagamento e perda de aderência."
+            f"Pico de chuva de {max_chuva:.1f} mm/h ({max_prob}%) ou rajadas de "
+            f"{max_vento:.0f} km/h nas próximas horas. Risco elevado de pista escorregadia e alagamento."
         )
     elif max_chuva >= 0.3 or max_prob >= 45 or max_vento >= 35.0:
         status = "AMARELO"
         titulo = "PISTA ÚMIDA / ATENÇÃO"
         resumo = (
-            f"Chance de chuva ({max_prob}%) com até {max_chuva:.1f} mm/h. "
-            "Redobre o cuidado na frenagem e leve capa impermeável."
+            f"Probabilidade de chuva de até {max_prob}% ({max_chuva:.1f} mm/h) "
+            f"e rajadas de até {max_vento:.0f} km/h. Leve capa e redobre atenção na frenagem."
         )
     else:
         status = "VERDE"
         titulo = "PISTA SECA & LIVRE"
         resumo = (
-            f"Sem previsão de chuva relevante nas próximas 6h. "
-            f"Ventos estáveis de até {max_vento:.0f} km/h."
+            f"Sem chuva relevante na janela (máx. {max_prob}%, {max_chuva:.1f} mm/h), "
+            f"rajadas até {max_vento:.0f} km/h e variação de {min_temp}°C a {max_temp}°C."
         )
 
     # 2. Termômetro de Demanda em Apps
@@ -84,11 +128,11 @@ def calcular_logistica(hourly):
     afiliado_categoria = "chuva" if (max_chuva >= 0.3 or max_prob >= 40) else "padrao"
 
     timeline = []
-    for i in range(6):
+    for i in range(len(horas)):
         timeline.append({
             "hora": horas[i].split("T")[1],
             "temp": round(temps[i]),
-            "chuva_mm": chuvas_mm[i],
+            "chuva_mm": round(chuvas_mm[i], 1),
             "prob_chuva": probs[i],
             "vento_kmh": round(rajadas[i]),
         })
@@ -107,8 +151,10 @@ def calcular_logistica(hourly):
 def calcular_eventos(hourly):
     """Agrupa os próximos 3 dias em turnos (Manhã, Tarde, Noite) para eventos."""
     dias = []
-    # Cada dia tem 24 horas no array hourly
-    for dia_idx in range(3):
+    total_horas = len(hourly["time"])
+    num_dias = min(3, max(1, total_horas // 24))
+
+    for dia_idx in range(num_dias):
         offset = dia_idx * 24
         data_str = hourly["time"][offset].split("T")[0]
 
@@ -124,7 +170,10 @@ def calcular_eventos(hourly):
 
         for nome_turno, inicio, fim in turnos_config:
             s = offset + inicio
-            e = offset + fim
+            e = min(offset + fim, total_horas)
+            if s >= e:
+                continue
+
             prob = max(hourly["precipitation_probability"][s:e])
             chuva = sum(hourly["precipitation"][s:e])
             sensacao = max(hourly["apparent_temperature"][s:e])
@@ -136,13 +185,22 @@ def calcular_eventos(hourly):
 
             if prob >= 60 or chuva >= 3.0 or vento >= 45:
                 risco = "ALTO"
-                dica = "Plano B obrigatório: garanta tenda ou espaço coberto."
+                dica = (
+                    f"Plano B obrigatório: chuva até {prob}% ({chuva:.1f} mm) "
+                    f"ou rajadas de {vento:.0f} km/h."
+                )
             elif prob >= 30 or chuva >= 0.5:
                 risco = "MODERADO"
-                dica = "Leve cobertura de apoio; há chance de pancadas rápidas."
+                dica = (
+                    f"Leve cobertura de apoio: chance de chuva de {prob}% "
+                    f"({chuva:.1f} mm) no turno."
+                )
             else:
                 risco = "BAIXO"
-                dica = "Tempo firme ideal para atividades ao ar livre."
+                dica = (
+                    f"Tempo firme para área externa: chuva máx. {prob}% "
+                    f"e ventos até {vento:.0f} km/h."
+                )
 
             turnos_resultado.append({
                 "turno": nome_turno,
@@ -163,7 +221,7 @@ def calcular_eventos(hourly):
         dias.append({
             "data": data_str,
             "maior_prob_chuva": maior_prob_dia,
-            "sensacao_max": round(maior_temp_dia),
+            "sensacao_max": round(maior_temp_dia) if maior_temp_dia > -99 else 0,
             "afiliado_categoria": afiliado_categoria,
             "turnos": turnos_resultado,
         })
@@ -177,8 +235,10 @@ class handler(BaseHTTPRequestHandler):
         params = parse_qs(parsed_url.query)
 
         cidade = params.get("cidade", ["Diadema"])[0].strip()
-        cache_key = cidade.lower()
+        if not cidade:
+            cidade = "Diadema"
 
+        cache_key = cidade.lower()
         now = time.time()
         if cache_key in CACHE and (now - CACHE[cache_key]["ts"] < CACHE_TTL):
             self._send_json(200, CACHE[cache_key]["data"])
@@ -195,15 +255,16 @@ class handler(BaseHTTPRequestHandler):
                 f"?latitude={local['lat']}&longitude={local['lon']}"
                 f"&hourly=temperature_2m,apparent_temperature,precipitation_probability,"
                 f"precipitation,wind_gusts_10m,uv_index"
-                f"&timezone=America%2FSao_Paulo&forecast_days=3"
+                f"&timezone=auto&forecast_days=3"
             )
             dados_clima = fetch_json(meteo_url)
             hourly = dados_clima["hourly"]
+            utc_offset = dados_clima.get("utc_offset_seconds", 0)
 
             resposta = {
                 "local": local,
                 "atualizado_em": int(now),
-                "logistica": calcular_logistica(hourly),
+                "logistica": calcular_logistica(hourly, utc_offset),
                 "eventos": calcular_eventos(hourly),
             }
 
