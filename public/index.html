@@ -9,7 +9,7 @@
       content="Semáforo de pista e previsão horária para entregas e rotas, além do índice Plano B para eventos e lazer ao ar livre."
     />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="/" />
+    <link rel="canonical" href="https://tempo-certo-la4w.vercel.app/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -23,7 +23,7 @@
       property="og:description"
       content="Veja pista seca ou chuva no radar para rotas e entregas, ou planeje seu evento ao ar livre."
     />
-    <meta property="og:url" content="/" />
+    <meta property="og:url" content="https://tempo-certo-la4w.vercel.app/" />
     <meta property="og:image" content="/assets/icon-512.png" />
 
     <link rel="manifest" href="/manifest.json" />
@@ -241,45 +241,45 @@
           {
             titulo: "Capa de chuva impermeável para moto",
             cta: "Ver opção",
-            url: "https://exemplo.com/afiliado-capa-chuva",
+            url: "",
           },
           {
             titulo: "Suporte de celular vedado / impermeável",
             cta: "Ver opção",
-            url: "https://exemplo.com/afiliado-suporte-celular",
+            url: "",
           },
         ],
         padrao: [
           {
             titulo: "Luva para motociclista / proteção de rota",
             cta: "Ver opção",
-            url: "https://exemplo.com/afiliado-luva-rota",
+            url: "",
           },
         ],
         tenda_chuva: [
           {
             titulo: "Tenda sanfonada gazebo 3x3 impermeável",
             cta: "Ver tendas",
-            url: "https://exemplo.com/afiliado-tenda-3x3",
+            url: "",
           },
           {
             titulo: "Lona de proteção resistente",
             cta: "Ver lonas",
-            url: "https://exemplo.com/afiliado-lona",
+            url: "",
           },
         ],
         calor_cooler: [
           {
             titulo: "Caixa térmica / cooler para bebidas",
             cta: "Ver coolers",
-            url: "https://exemplo.com/afiliado-cooler",
+            url: "",
           },
         ],
         geral_evento: [
           {
             titulo: "Caixa de som portátil / iluminação para evento",
             cta: "Ver itens",
-            url: "https://exemplo.com/afiliado-evento",
+            url: "",
           },
         ],
       };
@@ -304,6 +304,18 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+
+      function temUrlReal(url) {
+        try {
+          const parsed = new URL(String(url ?? ""));
+          return (
+            parsed.protocol === "https:" &&
+            !parsed.hostname.includes("exemplo.com")
+          );
+        } catch {
+          return false;
+        }
       }
 
       function urlSeguraHttps(url) {
@@ -362,19 +374,31 @@
         }
 
         container.innerHTML = itens
-          .map(
-            (item) => `
-          <a
-            href="${escapeHtml(urlSeguraHttps(item.url))}"
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition text-sm"
-          >
-            <span class="font-medium">${escapeHtml(item.titulo)}</span>
-            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${escapeHtml(item.cta)}</span>
-          </a>
-        `,
-          )
+          .map((item) => {
+            if (!temUrlReal(item.url)) {
+              return `
+                <div
+                  aria-disabled="true"
+                  class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 opacity-85 text-sm select-none"
+                >
+                  <span class="font-medium">${escapeHtml(item.titulo)}</span>
+                  <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-500 text-white">Em breve</span>
+                </div>
+              `;
+            }
+
+            return `
+              <a
+                href="${escapeHtml(urlSeguraHttps(item.url))}"
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition text-sm"
+              >
+                <span class="font-medium">${escapeHtml(item.titulo)}</span>
+                <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${escapeHtml(item.cta)}</span>
+              </a>
+            `;
+          })
           .join("");
       }
 
