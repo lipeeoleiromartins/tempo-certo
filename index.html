@@ -9,7 +9,7 @@
       content="Semáforo de pista e previsão horária para entregas e rotas, além do índice Plano B para eventos e lazer ao ar livre."
     />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://tempocerto.com.br/" />
+    <link rel="canonical" href="/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -23,11 +23,8 @@
       property="og:description"
       content="Veja pista seca ou chuva no radar para rotas e entregas, ou planeje seu evento ao ar livre."
     />
-    <meta property="og:url" content="https://tempocerto.com.br/" />
-    <meta
-      property="og:image"
-      content="https://tempocerto.com.br/assets/icon-512.png"
-    />
+    <meta property="og:url" content="/" />
+    <meta property="og:image" content="/assets/icon-512.png" />
 
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#0f172a" />
@@ -288,7 +285,6 @@
       };
 
       let dadosAtual = null;
-      let modoAtivo = "entregas";
 
       const btnTema = document.getElementById("btn-tema");
       const formBusca = document.getElementById("form-busca");
@@ -301,12 +297,29 @@
       const btnCopiarEvento = document.getElementById("btn-copiar-evento");
       const feedbackCopiar = document.getElementById("feedback-copiar");
 
+      function escapeHtml(valor) {
+        return String(valor ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function urlSeguraHttps(url) {
+        try {
+          const parsed = new URL(String(url ?? ""));
+          return parsed.protocol === "https:" ? parsed.href : "#";
+        } catch {
+          return "#";
+        }
+      }
+
       btnTema.addEventListener("click", () => {
         document.documentElement.classList.toggle("dark");
       });
 
       function setModo(modo) {
-        modoAtivo = modo;
         const isEntregas = modo === "entregas";
         painelEntregas.classList.toggle("hidden", !isEntregas);
         painelEventos.classList.toggle("hidden", isEntregas);
@@ -352,13 +365,13 @@
           .map(
             (item) => `
           <a
-            href="${item.url}"
+            href="${escapeHtml(urlSeguraHttps(item.url))}"
             target="_blank"
             rel="noopener noreferrer sponsored"
             class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition text-sm"
           >
-            <span class="font-medium">${item.titulo}</span>
-            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${item.cta}</span>
+            <span class="font-medium">${escapeHtml(item.titulo)}</span>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${escapeHtml(item.cta)}</span>
           </a>
         `,
           )
@@ -379,14 +392,14 @@
           log.demanda_texto;
 
         const grid = document.getElementById("timeline-6h");
-        grid.innerHTML = log.timeline_6h
+        grid.innerHTML = (log.timeline_6h || [])
           .map(
             (item) => `
         <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <div class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${item.hora}</div>
-          <div class="text-lg font-extrabold mt-1">${item.temp}°C</div>
-          <div class="text-xs mt-1 text-blue-600 dark:text-blue-400 font-semibold">${item.prob_chuva}% • ${item.chuva_mm}mm</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rajada ${item.vento_kmh} km/h</div>
+          <div class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(item.hora)}</div>
+          <div class="text-lg font-extrabold mt-1">${escapeHtml(item.temp)}°C</div>
+          <div class="text-xs mt-1 text-blue-600 dark:text-blue-400 font-semibold">${escapeHtml(item.prob_chuva)}% • ${escapeHtml(item.chuva_mm)}mm</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rajada ${escapeHtml(item.vento_kmh)} km/h</div>
         </div>
       `,
           )
@@ -396,6 +409,8 @@
       }
 
       function renderEventos(dias, idxDia = 0) {
+        if (!Array.isArray(dias) || !dias.length) return;
+
         const indiceValido = Math.min(
           Math.max(0, Number(idxDia) || 0),
           dias.length - 1,
@@ -404,27 +419,27 @@
         selectDiaEvento.innerHTML = dias
           .map(
             (d, idx) =>
-              `<option value="${idx}" ${idx === indiceValido ? "selected" : ""}>${d.data} (Chuva máx: ${d.maior_prob_chuva}%)</option>`,
+              `<option value="${idx}" ${idx === indiceValido ? "selected" : ""}>${escapeHtml(d.data)} (Chuva máx: ${escapeHtml(d.maior_prob_chuva)}%)</option>`,
           )
           .join("");
 
         const dia = dias[indiceValido];
         const container = document.getElementById("turnos-evento");
 
-        container.innerHTML = dia.turnos
+        container.innerHTML = (dia.turnos || [])
           .map(
             (t) => `
         <div class="p-4 rounded-2xl border ${corRiscoTurno(t.risco)}">
           <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-base">${t.turno}</h3>
-            <span class="text-xs font-bold px-2 py-0.5 rounded bg-black/10">Plano B: ${t.risco}</span>
+            <h3 class="font-extrabold text-base">${escapeHtml(t.turno)}</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-black/10">Plano B: ${escapeHtml(t.risco)}</span>
           </div>
-          <p class="text-xs mt-2 font-medium">${t.dica}</p>
+          <p class="text-xs mt-2 font-medium">${escapeHtml(t.dica)}</p>
           <dl class="mt-3 pt-3 border-t border-black/10 grid grid-cols-2 gap-2 text-xs font-mono">
-            <div>Chuva: <strong>${t.prob_chuva}%</strong> (${t.chuva_total_mm}mm)</div>
-            <div>Sensação: <strong>${t.sensacao_termica}°C</strong></div>
-            <div>Vento: <strong>${t.vento_kmh} km/h</strong></div>
-            <div>UV máx: <strong>${t.uv_max}</strong></div>
+            <div>Chuva: <strong>${escapeHtml(t.prob_chuva)}%</strong> (${escapeHtml(t.chuva_total_mm)}mm)</div>
+            <div>Sensação: <strong>${escapeHtml(t.sensacao_termica)}°C</strong></div>
+            <div>Vento: <strong>${escapeHtml(t.vento_kmh)} km/h</strong></div>
+            <div>UV máx: <strong>${escapeHtml(t.uv_max)}</strong></div>
           </dl>
         </div>
       `,
@@ -446,7 +461,7 @@
         const dia = dadosAtual.eventos[idx];
         const nomeEvento =
           document.getElementById("input-nome-evento").value.trim() || "Evento";
-        const resumoTurnos = dia.turnos
+        const resumoTurnos = (dia.turnos || [])
           .map(
             (t) =>
               `• ${t.turno}: ${t.prob_chuva}% chuva, sens. ${t.sensacao_termica}°C (${t.risco})`,
