@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clima do Evento — TempoCerto</title>
+    <meta
+      name="description"
+      content="Confira a previsão do tempo por turnos (manhã, tarde e noite) e o risco de chuva para o seu evento ao ar livre."
+    />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="TempoCerto" />
+    <meta property="og:title" content="Clima do Evento — TempoCerto" />
+    <meta
+      property="og:description"
+      content="Previsão por turnos e recomendação de Plano B para o evento."
+    />
+    <meta
+      property="og:image"
+      content="https://tempocerto.com.br/assets/icon-512.png"
+    />
+
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0f172a" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors"
+  >
+    <div class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <!-- Topo -->
+      <header class="flex items-center justify-between gap-4">
+        <a
+          href="/"
+          class="text-lg font-extrabold tracking-tight hover:opacity-80"
+        >
+          TempoCerto
+        </a>
+        <button
+          id="btn-tema"
+          type="button"
+          class="px-3 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
+        >
+          ☀️ / 🌙 Tema
+        </button>
+      </header>
+
+      <!-- Card Principal do Evento -->
+      <section
+        class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
+      >
+        <span
+          class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-600/15 text-blue-600 dark:text-blue-400"
+        >
+          Previsão Compartilhada
+        </span>
+        <h1 id="titulo-evento" class="text-2xl font-extrabold">
+          Evento ao Ar Livre
+        </h1>
+        <p
+          id="subtitulo-evento"
+          class="text-sm text-slate-500 dark:text-slate-400"
+        >
+          Carregando localização e previsão...
+        </p>
+      </section>
+
+      <!-- Turnos do Dia -->
+      <section
+        id="turnos-grid"
+        class="grid grid-cols-1 md:grid-cols-3 gap-3"
+      ></section>
+
+      <!-- Afiliado Contextual -->
+      <section
+        id="card-afiliado"
+        class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50"
+      >
+        <p
+          class="text-xs font-bold uppercase text-amber-800 dark:text-amber-300"
+        >
+          Dica de preparo
+        </p>
+        <div id="lista-afiliado-evento" class="mt-2 space-y-2"></div>
+      </section>
+
+      <!-- Chamada de Aquisição -->
+      <section
+        class="p-5 rounded-2xl bg-blue-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div class="space-y-1">
+          <h2 class="text-base font-extrabold">
+            Vai organizar outro evento ou trabalha na rua?
+          </h2>
+          <p class="text-xs text-blue-100">
+            Consulte o semáforo de pista para entregas ou monte a previsão do
+            seu próprio evento grátis.
+          </p>
+        </div>
+        <a
+          id="link-cta"
+          href="/"
+          class="shrink-0 text-center px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-blue-700 hover:bg-blue-50 transition"
+        >
+          Abrir TempoCerto
+        </a>
+      </section>
+    </div>
+
+    <script>
+      const AFILIADOS_EVENTO = {
+        tenda_chuva: [
+          {
+            titulo: "Tenda sanfonada gazebo 3x3 impermeável",
+            cta: "Ver tendas",
+            url: "https://exemplo.com/afiliado-tenda-3x3",
+          },
+          {
+            titulo: "Lona de proteção resistente",
+            cta: "Ver lonas",
+            url: "https://exemplo.com/afiliado-lona",
+          },
+        ],
+        calor_cooler: [
+          {
+            titulo: "Caixa térmica / cooler para bebidas",
+            cta: "Ver coolers",
+            url: "https://exemplo.com/afiliado-cooler",
+          },
+        ],
+        geral_evento: [
+          {
+            titulo: "Caixa de som portátil / iluminação para evento",
+            cta: "Ver itens",
+            url: "https://exemplo.com/afiliado-evento",
+          },
+        ],
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const nomeEvento = (params.get("nome") || "Evento ao Ar Livre").trim();
+      const localParam = (params.get("local") || "Diadema").trim();
+      const diaIdx = Math.max(0, Number(params.get("dia") || 0));
+
+      document.getElementById("btn-tema").addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+      });
+
+      function corRisco(risco) {
+        if (risco === "ALTO")
+          return "border-red-500/60 bg-red-50 dark:bg-red-950/25";
+        if (risco === "MODERADO")
+          return "border-amber-500/60 bg-amber-50 dark:bg-amber-950/25";
+        return "border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/25";
+      }
+
+      function renderAfiliadosEvento(categoria) {
+        const container = document.getElementById("lista-afiliado-evento");
+        const itens = AFILIADOS_EVENTO[categoria] || [];
+
+        if (!itens.length) {
+          container.innerHTML = "";
+          return;
+        }
+
+        container.innerHTML = itens
+          .map(
+            (item) => `
+          <a
+            href="${item.url}"
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition text-sm"
+          >
+            <span class="font-medium">${item.titulo}</span>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${item.cta}</span>
+          </a>
+        `,
+          )
+          .join("");
+      }
+
+      async function carregarEvento() {
+        document.getElementById("titulo-evento").textContent = nomeEvento;
+        document.getElementById("link-cta").href =
+          `/?cidade=${encodeURIComponent(localParam)}`;
+
+        try {
+          const res = await fetch(
+            `/api/clima?cidade=${encodeURIComponent(localParam)}`,
+          );
+          const data = await res.json();
+
+          if (!res.ok || !data.eventos?.length) {
+            document.getElementById("subtitulo-evento").textContent =
+              data.erro ||
+              `Não foi possível carregar a previsão para ${localParam}.`;
+            return;
+          }
+
+          const indiceValido = Math.min(diaIdx, data.eventos.length - 1);
+          const dia = data.eventos[indiceValido];
+          const estado = data.local.estado ? `, ${data.local.estado}` : "";
+          document.getElementById("subtitulo-evento").textContent =
+            `📍 ${data.local.nome}${estado} • Data: ${dia.data}`;
+
+          document.getElementById("turnos-grid").innerHTML = dia.turnos
+            .map(
+              (t) => `
+          <div class="p-4 rounded-2xl border ${corRisco(t.risco)}">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-base">${t.turno}</h3>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-black/10">Plano B: ${t.risco}</span>
+            </div>
+            <p class="text-xs mt-2 font-medium">${t.dica}</p>
+            <dl class="mt-3 pt-3 border-t border-black/10 grid grid-cols-2 gap-2 text-xs font-mono">
+              <div>Chuva: <strong>${t.prob_chuva}%</strong> (${t.chuva_total_mm}mm)</div>
+              <div>Sensação: <strong>${t.sensacao_termica}°C</strong></div>
+              <div>Vento: <strong>${t.vento_kmh} km/h</strong></div>
+              <div>UV máx: <strong>${t.uv_max}</strong></div>
+            </dl>
+          </div>
+        `,
+            )
+            .join("");
+
+          renderAfiliadosEvento(dia.afiliado_categoria);
+        } catch {
+          document.getElementById("subtitulo-evento").textContent =
+            "Falha de conexão ao consultar a previsão do evento.";
+        }
+      }
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+
+      carregarEvento();
+    </script>
+  </body>
+</html>

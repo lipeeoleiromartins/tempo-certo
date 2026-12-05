@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TempoCerto — Clima para Entregas e Eventos</title>
+    <meta
+      name="description"
+      content="Semáforo de pista e previsão horária para entregas e rotas, além do índice Plano B para eventos e lazer ao ar livre."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://tempocerto.com.br/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="TempoCerto" />
+    <meta
+      property="og:title"
+      content="TempoCerto — Clima para Entregas e Eventos"
+    />
+    <meta
+      property="og:description"
+      content="Veja pista seca ou chuva no radar para rotas e entregas, ou planeje seu evento ao ar livre."
+    />
+    <meta property="og:url" content="https://tempocerto.com.br/" />
+    <meta
+      property="og:image"
+      content="https://tempocerto.com.br/assets/icon-512.png"
+    />
+
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0f172a" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors"
+  >
+    <div class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <!-- Cabeçalho Global -->
+      <header class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight">TempoCerto</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Decisão prática para entregas e eventos ao ar livre
+          </p>
+        </div>
+        <button
+          id="btn-tema"
+          type="button"
+          class="px-3 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+        >
+          ☀️ / 🌙 Tema
+        </button>
+      </header>
+
+      <!-- Busca de Localização -->
+      <form id="form-busca" class="flex gap-2">
+        <input
+          id="input-cidade"
+          type="text"
+          value="Diadema"
+          placeholder="Digite a cidade (ex: Diadema, São Paulo, Rio Grande)..."
+          required
+          class="flex-1 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <button
+          type="submit"
+          class="px-5 py-3 rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white transition"
+        >
+          Consultar
+        </button>
+      </form>
+
+      <!-- Seletor de Modo -->
+      <nav
+        class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+      >
+        <button
+          id="tab-entregas"
+          type="button"
+          class="py-2.5 px-4 rounded-lg text-sm font-bold bg-blue-600 text-white transition"
+        >
+          🛵 Rota & Entregas
+        </button>
+        <button
+          id="tab-eventos"
+          type="button"
+          class="py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+        >
+          🎉 Eventos & Lazer
+        </button>
+      </nav>
+
+      <!-- Feedback de Estado / Local Atual -->
+      <div
+        id="barra-local"
+        class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-400 px-1"
+      >
+        <span id="texto-local">Carregando localização...</span>
+        <span id="texto-status" class="font-mono text-xs"></span>
+      </div>
+
+      <!-- MODO 1: LOGÍSTICA & ENTREGAS -->
+      <section id="painel-entregas" class="space-y-4">
+        <div id="card-semaforo" class="p-5 rounded-2xl border transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span
+              id="badge-semaforo"
+              class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15"
+            >
+              SEMÁFORO
+            </span>
+            <span
+              id="badge-demanda"
+              class="text-xs font-bold px-2.5 py-1 rounded-full bg-black/15"
+            >
+              DEMANDA: --
+            </span>
+          </div>
+          <h2 id="titulo-semaforo" class="text-xl font-extrabold">--</h2>
+          <p id="resumo-semaforo" class="text-sm mt-1 opacity-95">--</p>
+          <p
+            id="texto-demanda"
+            class="text-xs mt-3 pt-3 border-t border-black/10 opacity-90"
+          >
+            --
+          </p>
+        </div>
+
+        <!-- Timeline Próximas 6h -->
+        <div
+          class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+        >
+          <h3 class="text-sm font-bold mb-3">Próximas 6 horas</h3>
+          <div
+            id="timeline-6h"
+            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center"
+          ></div>
+        </div>
+
+        <!-- Afiliado Contextual Entregas -->
+        <div
+          id="afiliado-entregas"
+          class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50"
+        >
+          <p
+            class="text-xs font-bold uppercase text-amber-800 dark:text-amber-300"
+          >
+            Sugestão para sua rota
+          </p>
+          <div id="lista-afiliado-entregas" class="mt-2 space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- MODO 2: EVENTOS & LAZER -->
+      <section id="painel-eventos" class="hidden space-y-4">
+        <div
+          class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"
+        >
+          <div
+            class="flex flex-col sm:flex-row gap-3 sm:items-end justify-between"
+          >
+            <div class="flex-1">
+              <label
+                for="input-nome-evento"
+                class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"
+              >
+                Nome do evento (opcional, para compartilhar)
+              </label>
+              <input
+                id="input-nome-evento"
+                type="text"
+                value="Churrasco & Resenha"
+                class="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+              />
+            </div>
+            <div>
+              <label
+                for="select-dia-evento"
+                class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"
+              >
+                Dia
+              </label>
+              <select
+                id="select-dia-evento"
+                class="px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+              ></select>
+            </div>
+          </div>
+
+          <button
+            id="btn-copiar-evento"
+            type="button"
+            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition"
+          >
+            📲 Copiar Resumo para WhatsApp
+          </button>
+          <p
+            id="feedback-copiar"
+            class="text-xs text-emerald-600 dark:text-emerald-400 hidden"
+          >
+            Resumo copiado! Cole no grupo do evento.
+          </p>
+        </div>
+
+        <!-- Cards por Turno -->
+        <div
+          id="turnos-evento"
+          class="grid grid-cols-1 md:grid-cols-3 gap-3"
+        ></div>
+
+        <!-- Afiliado Contextual Eventos -->
+        <div
+          id="afiliado-eventos"
+          class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50"
+        >
+          <p
+            class="text-xs font-bold uppercase text-blue-800 dark:text-blue-300"
+          >
+            Preparação do espaço
+          </p>
+          <div id="lista-afiliado-eventos" class="mt-2 space-y-2"></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const AFILIADOS = {
+        chuva: [
+          {
+            titulo: "Capa de chuva impermeável para moto",
+            cta: "Ver opção",
+            url: "https://exemplo.com/afiliado-capa-chuva",
+          },
+          {
+            titulo: "Suporte de celular vedado / impermeável",
+            cta: "Ver opção",
+            url: "https://exemplo.com/afiliado-suporte-celular",
+          },
+        ],
+        padrao: [
+          {
+            titulo: "Luva para motociclista / proteção de rota",
+            cta: "Ver opção",
+            url: "https://exemplo.com/afiliado-luva-rota",
+          },
+        ],
+        tenda_chuva: [
+          {
+            titulo: "Tenda sanfonada gazebo 3x3 impermeável",
+            cta: "Ver tendas",
+            url: "https://exemplo.com/afiliado-tenda-3x3",
+          },
+          {
+            titulo: "Lona de proteção resistente",
+            cta: "Ver lonas",
+            url: "https://exemplo.com/afiliado-lona",
+          },
+        ],
+        calor_cooler: [
+          {
+            titulo: "Caixa térmica / cooler para bebidas",
+            cta: "Ver coolers",
+            url: "https://exemplo.com/afiliado-cooler",
+          },
+        ],
+        geral_evento: [
+          {
+            titulo: "Caixa de som portátil / iluminação para evento",
+            cta: "Ver itens",
+            url: "https://exemplo.com/afiliado-evento",
+          },
+        ],
+      };
+
+      let dadosAtual = null;
+      let modoAtivo = "entregas";
+
+      const btnTema = document.getElementById("btn-tema");
+      const formBusca = document.getElementById("form-busca");
+      const inputCidade = document.getElementById("input-cidade");
+      const tabEntregas = document.getElementById("tab-entregas");
+      const tabEventos = document.getElementById("tab-eventos");
+      const painelEntregas = document.getElementById("painel-entregas");
+      const painelEventos = document.getElementById("painel-eventos");
+      const selectDiaEvento = document.getElementById("select-dia-evento");
+      const btnCopiarEvento = document.getElementById("btn-copiar-evento");
+      const feedbackCopiar = document.getElementById("feedback-copiar");
+
+      btnTema.addEventListener("click", () => {
+        document.documentElement.classList.toggle("dark");
+      });
+
+      function setModo(modo) {
+        modoAtivo = modo;
+        const isEntregas = modo === "entregas";
+        painelEntregas.classList.toggle("hidden", !isEntregas);
+        painelEventos.classList.toggle("hidden", isEntregas);
+
+        tabEntregas.className = isEntregas
+          ? "py-2.5 px-4 rounded-lg text-sm font-bold bg-blue-600 text-white transition"
+          : "py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+
+        tabEventos.className = !isEntregas
+          ? "py-2.5 px-4 rounded-lg text-sm font-bold bg-blue-600 text-white transition"
+          : "py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+      }
+
+      tabEntregas.addEventListener("click", () => setModo("entregas"));
+      tabEventos.addEventListener("click", () => setModo("eventos"));
+
+      function estiloSemaforo(status) {
+        if (status === "VERMELHO")
+          return "bg-red-600 text-white border-red-700";
+        if (status === "AMARELO")
+          return "bg-amber-400 text-slate-950 border-amber-500";
+        return "bg-emerald-600 text-white border-emerald-700";
+      }
+
+      function corRiscoTurno(risco) {
+        if (risco === "ALTO")
+          return "border-red-500/60 bg-red-50 dark:bg-red-950/25";
+        if (risco === "MODERADO")
+          return "border-amber-500/60 bg-amber-50 dark:bg-amber-950/25";
+        return "border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/25";
+      }
+
+      function renderAfiliados(containerId, categoria) {
+        const container = document.getElementById(containerId);
+        const itens = AFILIADOS[categoria] || [];
+
+        if (!itens.length) {
+          container.innerHTML = "";
+          return;
+        }
+
+        container.innerHTML = itens
+          .map(
+            (item) => `
+          <a
+            href="${item.url}"
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition text-sm"
+          >
+            <span class="font-medium">${item.titulo}</span>
+            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${item.cta}</span>
+          </a>
+        `,
+          )
+          .join("");
+      }
+
+      function renderLogistica(log) {
+        const card = document.getElementById("card-semaforo");
+        card.className = `p-5 rounded-2xl border transition ${estiloSemaforo(log.semaforo)}`;
+
+        document.getElementById("badge-semaforo").textContent =
+          `SEMÁFORO: ${log.semaforo}`;
+        document.getElementById("badge-demanda").textContent =
+          `DEMANDA: ${log.demanda}`;
+        document.getElementById("titulo-semaforo").textContent = log.titulo;
+        document.getElementById("resumo-semaforo").textContent = log.resumo;
+        document.getElementById("texto-demanda").textContent =
+          log.demanda_texto;
+
+        const grid = document.getElementById("timeline-6h");
+        grid.innerHTML = log.timeline_6h
+          .map(
+            (item) => `
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <div class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${item.hora}</div>
+          <div class="text-lg font-extrabold mt-1">${item.temp}°C</div>
+          <div class="text-xs mt-1 text-blue-600 dark:text-blue-400 font-semibold">${item.prob_chuva}% • ${item.chuva_mm}mm</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rajada ${item.vento_kmh} km/h</div>
+        </div>
+      `,
+          )
+          .join("");
+
+        renderAfiliados("lista-afiliado-entregas", log.afiliado_categoria);
+      }
+
+      function renderEventos(dias, idxDia = 0) {
+        const indiceValido = Math.min(
+          Math.max(0, Number(idxDia) || 0),
+          dias.length - 1,
+        );
+
+        selectDiaEvento.innerHTML = dias
+          .map(
+            (d, idx) =>
+              `<option value="${idx}" ${idx === indiceValido ? "selected" : ""}>${d.data} (Chuva máx: ${d.maior_prob_chuva}%)</option>`,
+          )
+          .join("");
+
+        const dia = dias[indiceValido];
+        const container = document.getElementById("turnos-evento");
+
+        container.innerHTML = dia.turnos
+          .map(
+            (t) => `
+        <div class="p-4 rounded-2xl border ${corRiscoTurno(t.risco)}">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base">${t.turno}</h3>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-black/10">Plano B: ${t.risco}</span>
+          </div>
+          <p class="text-xs mt-2 font-medium">${t.dica}</p>
+          <dl class="mt-3 pt-3 border-t border-black/10 grid grid-cols-2 gap-2 text-xs font-mono">
+            <div>Chuva: <strong>${t.prob_chuva}%</strong> (${t.chuva_total_mm}mm)</div>
+            <div>Sensação: <strong>${t.sensacao_termica}°C</strong></div>
+            <div>Vento: <strong>${t.vento_kmh} km/h</strong></div>
+            <div>UV máx: <strong>${t.uv_max}</strong></div>
+          </dl>
+        </div>
+      `,
+          )
+          .join("");
+
+        renderAfiliados("lista-afiliado-eventos", dia.afiliado_categoria);
+      }
+
+      selectDiaEvento.addEventListener("change", (e) => {
+        if (dadosAtual?.eventos) {
+          renderEventos(dadosAtual.eventos, Number(e.target.value));
+        }
+      });
+
+      btnCopiarEvento.addEventListener("click", async () => {
+        if (!dadosAtual) return;
+        const idx = Number(selectDiaEvento.value || 0);
+        const dia = dadosAtual.eventos[idx];
+        const nomeEvento =
+          document.getElementById("input-nome-evento").value.trim() || "Evento";
+        const resumoTurnos = dia.turnos
+          .map(
+            (t) =>
+              `• ${t.turno}: ${t.prob_chuva}% chuva, sens. ${t.sensacao_termica}°C (${t.risco})`,
+          )
+          .join("\n");
+
+        const linkEvento = `${window.location.origin}/evento?nome=${encodeURIComponent(nomeEvento)}&local=${encodeURIComponent(dadosAtual.local.nome)}&dia=${idx}`;
+        const texto = `📍 *${nomeEvento}* — ${dadosAtual.local.nome} (${dia.data})\n${resumoTurnos}\nConfira no TempoCerto: ${linkEvento}`;
+        try {
+          await navigator.clipboard.writeText(texto);
+          feedbackCopiar.classList.remove("hidden");
+          setTimeout(() => feedbackCopiar.classList.add("hidden"), 3000);
+        } catch {
+          alert(texto);
+        }
+      });
+
+      async function carregarClima(cidade) {
+        const textoLocal = document.getElementById("texto-local");
+        const textoStatus = document.getElementById("texto-status");
+        const diaSelecionado = Number(selectDiaEvento.value || 0);
+        textoStatus.textContent = "Atualizando...";
+
+        try {
+          const res = await fetch(
+            `/api/clima?cidade=${encodeURIComponent(cidade)}`,
+          );
+          const data = await res.json();
+
+          if (!res.ok) {
+            textoLocal.textContent =
+              data.erro || "Não foi possível carregar o clima.";
+            textoStatus.textContent = "Erro";
+            return;
+          }
+
+          dadosAtual = data;
+          const estadoTxt = data.local.estado ? `, ${data.local.estado}` : "";
+          textoLocal.textContent = `📍 ${data.local.nome}${estadoTxt}`;
+          textoStatus.textContent = `Lat ${data.local.lat.toFixed(2)}, Lon ${data.local.lon.toFixed(2)}`;
+
+          renderLogistica(data.logistica);
+          renderEventos(data.eventos, diaSelecionado);
+        } catch {
+          textoLocal.textContent = "Erro de conexão ao consultar /api/clima.";
+          textoStatus.textContent = "Offline / Falha";
+        }
+      }
+
+      const cidadeInicial = new URLSearchParams(window.location.search).get(
+        "cidade",
+      );
+      if (cidadeInicial) {
+        inputCidade.value = cidadeInicial;
+      }
+
+      formBusca.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cidade = inputCidade.value.trim();
+        if (cidade) carregarClima(cidade);
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+
+      carregarClima(inputCidade.value);
+    </script>
+  </body>
+</html>

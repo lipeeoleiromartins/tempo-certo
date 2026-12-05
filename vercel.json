@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/clima",
+      "destination": "/api/clima.py"
+    },
+    {
+      "source": "/evento",
+      "destination": "/evento.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
