@@ -9,7 +9,7 @@
       "destination": "/evento.html"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/",
       "destination": "/index.html"
     }
   ]
