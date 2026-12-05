@@ -1,11 +1,5 @@
-const CACHE_NAME = "tempocerto-static-v1";
-const STATIC_ASSETS = [
-  "/",
-  "/evento",
-  "/manifest.json",
-  "/assets/icon-192.png",
-  "/assets/icon-512.png",
-];
+const CACHE_NAME = "tempocerto-v1";
+const STATIC_ASSETS = ["/", "/evento", "/manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -33,30 +27,37 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Ignora requisições não-GET ou chamadas para /api/* (dados sempre frescos da rede)
-  if (request.method !== "GET" || url.pathname.startsWith("/api/")) {
+  if (request.method !== "GET" || url.origin !== self.location.origin) {
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
+  // Dados de clima sempre priorizam a rede para evitar previsão defasada
+  if (url.pathname.startsWith("/api/")) {
+    event.respondWith(
+      fetch(request).catch(
+        () =>
+          new Response(
+            JSON.stringify({ erro: "Sem conexão com a API de clima." }),
+            {
+              status: 503,
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+            },
+          ),
+      ),
+    );
+    return;
+  }
 
-      return fetch(request)
-        .then((networkResponse) => {
-          if (
-            networkResponse &&
-            networkResponse.status === 200 &&
-            url.origin === self.location.origin
-          ) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          }
-          return networkResponse;
-        })
-        .catch(() => caches.match("/"));
-    }),
+  // Páginas e arquivos estáticos: tenta rede e cai no cache se ficar offline
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request)),
   );
 });
