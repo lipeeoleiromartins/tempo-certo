@@ -9,7 +9,7 @@
       content="Veja a previsão por turno, risco de chuva, sensação térmica e dica de Plano B para o seu evento ao ar livre."
     />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="/evento" />
+    <link rel="canonical" href="https://tempo-certo-la4w.vercel.app/evento" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -20,7 +20,10 @@
       property="og:description"
       content="Confira chuva, vento, sensação térmica e Plano B por turno para o evento."
     />
-    <meta property="og:url" content="/evento" />
+    <meta
+      property="og:url"
+      content="https://tempo-certo-la4w.vercel.app/evento"
+    />
     <meta property="og:image" content="/assets/icon-512.png" />
 
     <link rel="manifest" href="/manifest.json" />
@@ -60,7 +63,7 @@
             id="subtitulo-local"
             class="text-xs text-slate-500 dark:text-slate-400"
           >
-            A carregar previsão do local...
+            Carregando previsão do local...
           </p>
         </div>
         <button
@@ -154,7 +157,8 @@
       const params = new URLSearchParams(window.location.search);
       const nomeInicial = params.get("nome") || "Churrasco & Resenha";
       const localInicial = params.get("local") || "Diadema";
-      const diaInicial = Number(params.get("dia") || 0);
+      const diaBruto = Number(params.get("dia"));
+      const diaInicial = Number.isFinite(diaBruto) ? diaBruto : 0;
 
       const inputNome = document.getElementById("input-nome");
       const inputLocal = document.getElementById("input-local");
@@ -243,7 +247,7 @@
       }
 
       async function carregarEvento(cidade, idxDia = 0) {
-        subtituloLocal.textContent = "A consultar previsão...";
+        subtituloLocal.textContent = "Consultando previsão...";
         try {
           const res = await fetch(
             `/api/clima?cidade=${encodeURIComponent(cidade)}`,
@@ -263,7 +267,7 @@
           dadosEventos = data.eventos || [];
           renderDia(idxDia);
         } catch {
-          subtituloLocal.textContent = "Erro ao ligar a /api/clima.";
+          subtituloLocal.textContent = "Erro ao conectar com /api/clima.";
         }
       }
 
