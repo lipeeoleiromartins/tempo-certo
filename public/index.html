@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TempoCerto — Clima para Entregas e Eventos</title>
+    <title>TempoCerto — Inteligência Climática para Rotas e Eventos</title>
     <meta
       name="description"
       content="Semáforo de pista e previsão horária para entregas e rotas, além do índice Plano B para eventos e lazer ao ar livre."
@@ -17,7 +17,7 @@
     <meta property="og:site_name" content="TempoCerto" />
     <meta
       property="og:title"
-      content="TempoCerto — Clima para Entregas e Eventos"
+      content="TempoCerto — Inteligência Climática para Rotas e Eventos"
     />
     <meta
       property="og:description"
@@ -27,7 +27,13 @@
     <meta property="og:image" content="/assets/icon-512.png" />
 
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#070b14" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
@@ -42,23 +48,101 @@
         },
       };
     </script>
+    <style>
+      @keyframes fadeSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.55;
+          transform: scale(1.15);
+        }
+      }
+
+      .animate-enter {
+        animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .animate-dot {
+        animation: pulseGlow 2s infinite ease-in-out;
+      }
+
+      .bg-clima {
+        background-image:
+          radial-gradient(
+            circle at 15% 15%,
+            rgba(14, 165, 233, 0.16),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 85% 20%,
+            rgba(16, 185, 129, 0.12),
+            transparent 40%
+          ),
+          url("https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1920&q=80");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+      }
+    </style>
   </head>
   <body
-    class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors"
+    class="bg-clima bg-slate-100 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors relative"
   >
-    <div class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <!-- Camada de contraste sobre a imagem de fundo -->
+    <div
+      class="fixed inset-0 -z-10 bg-slate-100/90 dark:bg-[#070b14]/88 backdrop-blur-[2px] transition-colors"
+    ></div>
+
+    <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
       <!-- Cabeçalho Global -->
-      <header class="flex items-center justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-extrabold tracking-tight">TempoCerto</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Decisão prática para entregas e eventos ao ar livre
-          </p>
+      <header
+        class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/80 dark:bg-slate-900/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-lg shadow-black/5"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-sky-500/25"
+          >
+            ⛅
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1
+                class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 via-sky-800 to-emerald-700 dark:from-white dark:via-sky-200 dark:to-emerald-300 bg-clip-text text-transparent"
+              >
+                TempoCerto
+              </h1>
+              <span
+                class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+              >
+                <span
+                  class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-dot"
+                ></span>
+                Radar ativo
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Decisão prática para entregas e eventos ao ar livre
+            </p>
+          </div>
         </div>
         <button
           id="btn-tema"
           type="button"
-          class="px-3 py-2 rounded-lg text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 hover:border-sky-500/50 hover:scale-[1.02] active:scale-[0.98] transition"
         >
           ☀️ / 🌙 Tema
         </button>
@@ -72,11 +156,11 @@
           value="Diadema"
           placeholder="Digite a cidade (ex: Diadema, São Paulo, Rio Grande)..."
           required
-          class="flex-1 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="flex-1 px-4 py-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-300/80 dark:border-slate-700/80 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
         />
         <button
           type="submit"
-          class="px-5 py-3 rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white transition"
+          class="px-6 py-3.5 rounded-2xl font-bold bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white shadow-lg shadow-sky-600/25 hover:-translate-y-0.5 active:translate-y-0 transition"
         >
           Consultar
         </button>
@@ -84,19 +168,19 @@
 
       <!-- Seletor de Modo -->
       <nav
-        class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+        class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-md"
       >
         <button
           id="tab-entregas"
           type="button"
-          class="py-2.5 px-4 rounded-lg text-sm font-bold bg-blue-600 text-white transition"
+          class="py-2.5 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-600/20 transition"
         >
           🛵 Rota & Entregas
         </button>
         <button
           id="tab-eventos"
           type="button"
-          class="py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          class="py-2.5 px-4 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition"
         >
           🎉 Eventos & Lazer
         </button>
@@ -105,34 +189,52 @@
       <!-- Feedback de Estado / Local Atual -->
       <div
         id="barra-local"
-        class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-400 px-1"
+        class="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-300 px-2"
       >
-        <span id="texto-local">Carregando localização...</span>
-        <span id="texto-status" class="font-mono text-xs"></span>
+        <span id="texto-local" class="font-medium"
+          >Carregando localização...</span
+        >
+        <span
+          id="texto-status"
+          class="font-mono text-xs px-2.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800"
+        ></span>
       </div>
 
       <!-- MODO 1: LOGÍSTICA & ENTREGAS -->
-      <section id="painel-entregas" class="space-y-4">
-        <div id="card-semaforo" class="p-5 rounded-2xl border transition">
-          <div class="flex items-center justify-between gap-2 mb-2">
+      <section id="painel-entregas" class="space-y-4 animate-enter">
+        <div
+          id="card-semaforo"
+          class="p-6 rounded-2xl border shadow-xl transition duration-300"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span
               id="badge-semaforo"
-              class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/15"
+              class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-black/20 backdrop-blur-sm"
             >
               SEMÁFORO
             </span>
             <span
               id="badge-demanda"
-              class="text-xs font-bold px-2.5 py-1 rounded-full bg-black/15"
+              class="text-xs font-bold px-3 py-1 rounded-full bg-black/20 backdrop-blur-sm"
             >
               DEMANDA: --
             </span>
           </div>
-          <h2 id="titulo-semaforo" class="text-xl font-extrabold">--</h2>
-          <p id="resumo-semaforo" class="text-sm mt-1 opacity-95">--</p>
+          <h2
+            id="titulo-semaforo"
+            class="text-2xl font-extrabold tracking-tight"
+          >
+            --
+          </h2>
+          <p
+            id="resumo-semaforo"
+            class="text-sm mt-1.5 opacity-95 leading-relaxed"
+          >
+            --
+          </p>
           <p
             id="texto-demanda"
-            class="text-xs mt-3 pt-3 border-t border-black/10 opacity-90"
+            class="text-xs mt-4 pt-3 border-t border-black/15 opacity-90 font-medium"
           >
             --
           </p>
@@ -140,33 +242,43 @@
 
         <!-- Timeline Próximas 6h -->
         <div
-          class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+          class="p-5 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-lg"
         >
-          <h3 class="text-sm font-bold mb-3">Próximas 6 horas</h3>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold tracking-tight">Próximas 6 horas</h3>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">
+              Previsão hora a hora
+            </span>
+          </div>
           <div
             id="timeline-6h"
-            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center"
+            class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-center"
           ></div>
         </div>
 
         <!-- Afiliado Contextual Entregas -->
         <div
           id="afiliado-entregas"
-          class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50"
+          class="p-5 rounded-2xl bg-amber-50/90 dark:bg-slate-900/75 backdrop-blur-md border border-amber-300/70 dark:border-amber-500/30 shadow-lg"
         >
-          <p
-            class="text-xs font-bold uppercase text-amber-800 dark:text-amber-300"
-          >
-            Sugestão para sua rota
-          </p>
-          <div id="lista-afiliado-entregas" class="mt-2 space-y-2"></div>
+          <div class="flex items-center justify-between">
+            <p
+              class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300"
+            >
+              Sugestão para sua rota
+            </p>
+            <span class="text-[11px] text-amber-700/80 dark:text-amber-200/70">
+              Equipamentos
+            </span>
+          </div>
+          <div id="lista-afiliado-entregas" class="mt-3 space-y-2"></div>
         </div>
       </section>
 
       <!-- MODO 2: EVENTOS & LAZER -->
-      <section id="painel-eventos" class="hidden space-y-4">
+      <section id="painel-eventos" class="hidden space-y-4 animate-enter">
         <div
-          class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3"
+          class="p-5 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-lg space-y-3"
         >
           <div
             class="flex flex-col sm:flex-row gap-3 sm:items-end justify-between"
@@ -182,7 +294,7 @@
                 id="input-nome-evento"
                 type="text"
                 value="Churrasco & Resenha"
-                class="w-full px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
             <div>
@@ -194,7 +306,7 @@
               </label>
               <select
                 id="select-dia-evento"
-                class="px-3 py-2 rounded-lg text-sm bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700"
+                class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl text-sm bg-slate-50/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
               ></select>
             </div>
           </div>
@@ -202,13 +314,13 @@
           <button
             id="btn-copiar-evento"
             type="button"
-            class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 hover:-translate-y-0.5 transition"
           >
             📲 Copiar Resumo para WhatsApp
           </button>
           <p
             id="feedback-copiar"
-            class="text-xs text-emerald-600 dark:text-emerald-400 hidden"
+            class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden"
           >
             Resumo copiado! Cole no grupo do evento.
           </p>
@@ -223,17 +335,42 @@
         <!-- Afiliado Contextual Eventos -->
         <div
           id="afiliado-eventos"
-          class="p-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50"
+          class="p-5 rounded-2xl bg-sky-50/90 dark:bg-slate-900/75 backdrop-blur-md border border-sky-300/70 dark:border-sky-500/30 shadow-lg"
         >
-          <p
-            class="text-xs font-bold uppercase text-blue-800 dark:text-blue-300"
-          >
-            Preparação do espaço
-          </p>
-          <div id="lista-afiliado-eventos" class="mt-2 space-y-2"></div>
+          <div class="flex items-center justify-between">
+            <p
+              class="text-xs font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-300"
+            >
+              Preparação do espaço
+            </p>
+            <span class="text-[11px] text-sky-700/80 dark:text-sky-200/70">
+              Itens úteis
+            </span>
+          </div>
+          <div id="lista-afiliado-eventos" class="mt-3 space-y-2"></div>
         </div>
       </section>
     </div>
+
+    <!-- Rodapé / Assinatura FM WebDev -->
+    <footer class="w-full max-w-3xl mx-auto px-4 pb-6 pt-2">
+      <div
+        class="p-4 rounded-2xl bg-white/75 dark:bg-slate-900/65 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400"
+      >
+        <span>TempoCerto © 2026 — Inteligência climática prática</span>
+        <span>
+          Desenvolvido por
+          <a
+            href="https://meu-portfolio-red-psi.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-bold text-sky-600 dark:text-sky-400 hover:underline"
+          >
+            FM WebDev
+          </a>
+        </span>
+      </div>
+    </footer>
 
     <script>
       const AFILIADOS = {
@@ -336,13 +473,19 @@
         painelEntregas.classList.toggle("hidden", !isEntregas);
         painelEventos.classList.toggle("hidden", isEntregas);
 
+        // Reinicia animação suave ao alternar abas
+        const alvo = isEntregas ? painelEntregas : painelEventos;
+        alvo.classList.remove("animate-enter");
+        void alvo.offsetWidth;
+        alvo.classList.add("animate-enter");
+
         tabEntregas.className = isEntregas
-          ? "py-2.5 px-4 rounded-lg text-sm font-bold bg-blue-600 text-white transition"
-          : "py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+          ? "py-2.5 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-600/20 transition"
+          : "py-2.5 px-4 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition";
 
         tabEventos.className = !isEntregas
-          ? "py-2.5 px-4 rounded-lg text-sm font-bold bg-blue-600 text-white transition"
-          : "py-2.5 px-4 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+          ? "py-2.5 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-600/20 transition"
+          : "py-2.5 px-4 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition";
       }
 
       tabEntregas.addEventListener("click", () => setModo("entregas"));
@@ -350,18 +493,18 @@
 
       function estiloSemaforo(status) {
         if (status === "VERMELHO")
-          return "bg-red-600 text-white border-red-700";
+          return "bg-gradient-to-br from-red-600 via-rose-600 to-red-700 text-white border-red-400/50 shadow-red-600/25";
         if (status === "AMARELO")
-          return "bg-amber-400 text-slate-950 border-amber-500";
-        return "bg-emerald-600 text-white border-emerald-700";
+          return "bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 text-slate-950 border-amber-300 shadow-amber-500/25";
+        return "bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 text-white border-emerald-400/50 shadow-emerald-600/25";
       }
 
       function corRiscoTurno(risco) {
         if (risco === "ALTO")
-          return "border-red-500/60 bg-red-50 dark:bg-red-950/25";
+          return "border-red-500/60 bg-red-50/90 dark:bg-red-950/35 backdrop-blur-md";
         if (risco === "MODERADO")
-          return "border-amber-500/60 bg-amber-50 dark:bg-amber-950/25";
-        return "border-emerald-500/60 bg-emerald-50 dark:bg-emerald-950/25";
+          return "border-amber-500/60 bg-amber-50/90 dark:bg-amber-950/35 backdrop-blur-md";
+        return "border-emerald-500/60 bg-emerald-50/90 dark:bg-emerald-950/35 backdrop-blur-md";
       }
 
       function renderAfiliados(containerId, categoria) {
@@ -379,10 +522,10 @@
               return `
                 <div
                   aria-disabled="true"
-                  class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 opacity-85 text-sm select-none"
+                  class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/85 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 opacity-85 text-sm select-none"
                 >
                   <span class="font-medium">${escapeHtml(item.titulo)}</span>
-                  <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-500 text-white">Em breve</span>
+                  <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-500/80 text-white">Em breve</span>
                 </div>
               `;
             }
@@ -392,10 +535,10 @@
                 href="${escapeHtml(urlSeguraHttps(item.url))}"
                 target="_blank"
                 rel="noopener noreferrer sponsored"
-                class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition text-sm"
+                class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/90 dark:bg-slate-800/85 border border-slate-200 dark:border-slate-700 hover:border-sky-500 hover:-translate-y-0.5 transition text-sm"
               >
                 <span class="font-medium">${escapeHtml(item.titulo)}</span>
-                <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-600 text-white">${escapeHtml(item.cta)}</span>
+                <span class="shrink-0 text-xs font-bold px-3 py-1 rounded-lg bg-sky-600 text-white">${escapeHtml(item.cta)}</span>
               </a>
             `;
           })
@@ -404,10 +547,10 @@
 
       function renderLogistica(log) {
         const card = document.getElementById("card-semaforo");
-        card.className = `p-5 rounded-2xl border transition ${estiloSemaforo(log.semaforo)}`;
+        card.className = `p-6 rounded-2xl border shadow-xl transition duration-300 ${estiloSemaforo(log.semaforo)}`;
 
-        document.getElementById("badge-semaforo").textContent =
-          `SEMÁFORO: ${log.semaforo}`;
+        document.getElementById("badge-semaforo").innerHTML =
+          `<span class="w-2 h-2 rounded-full bg-current animate-dot"></span> SEMÁFORO: ${escapeHtml(log.semaforo)}`;
         document.getElementById("badge-demanda").textContent =
           `DEMANDA: ${log.demanda}`;
         document.getElementById("titulo-semaforo").textContent = log.titulo;
@@ -419,10 +562,10 @@
         grid.innerHTML = (log.timeline_6h || [])
           .map(
             (item) => `
-        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+        <div class="p-3 rounded-xl bg-slate-100/90 dark:bg-slate-800/85 border border-slate-200/80 dark:border-slate-700/80 hover:-translate-y-0.5 hover:border-sky-500/50 transition">
           <div class="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(item.hora)}</div>
           <div class="text-lg font-extrabold mt-1">${escapeHtml(item.temp)}°C</div>
-          <div class="text-xs mt-1 text-blue-600 dark:text-blue-400 font-semibold">${escapeHtml(item.prob_chuva)}% • ${escapeHtml(item.chuva_mm)}mm</div>
+          <div class="text-xs mt-1 text-sky-600 dark:text-sky-400 font-semibold">${escapeHtml(item.prob_chuva)}% • ${escapeHtml(item.chuva_mm)}mm</div>
           <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Rajada ${escapeHtml(item.vento_kmh)} km/h</div>
         </div>
       `,
@@ -453,12 +596,12 @@
         container.innerHTML = (dia.turnos || [])
           .map(
             (t) => `
-        <div class="p-4 rounded-2xl border ${corRiscoTurno(t.risco)}">
+        <div class="p-4 rounded-2xl border shadow-md hover:-translate-y-0.5 transition ${corRiscoTurno(t.risco)}">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-base">${escapeHtml(t.turno)}</h3>
-            <span class="text-xs font-bold px-2 py-0.5 rounded bg-black/10">Plano B: ${escapeHtml(t.risco)}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/15">Plano B: ${escapeHtml(t.risco)}</span>
           </div>
-          <p class="text-xs mt-2 font-medium">${escapeHtml(t.dica)}</p>
+          <p class="text-xs mt-2.5 font-medium leading-relaxed">${escapeHtml(t.dica)}</p>
           <dl class="mt-3 pt-3 border-t border-black/10 grid grid-cols-2 gap-2 text-xs font-mono">
             <div>Chuva: <strong>${escapeHtml(t.prob_chuva)}%</strong> (${escapeHtml(t.chuva_total_mm)}mm)</div>
             <div>Sensação: <strong>${escapeHtml(t.sensacao_termica)}°C</strong></div>
