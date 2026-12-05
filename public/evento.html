@@ -27,7 +27,7 @@
     <meta property="og:image" content="/assets/icon-512.png" />
 
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#070b14" />
+    <meta name="theme-color" content="#050811" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -64,19 +64,30 @@
         animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
 
-      .bg-clima {
+      html.dark body {
+        background-color: #050811;
         background-image:
-          radial-gradient(
-            circle at 15% 15%,
-            rgba(14, 165, 233, 0.16),
-            transparent 45%
+          linear-gradient(
+            180deg,
+            rgba(5, 8, 17, 0.72) 0%,
+            rgba(5, 8, 17, 0.84) 55%,
+            rgba(5, 8, 17, 0.94) 100%
           ),
-          radial-gradient(
-            circle at 85% 20%,
-            rgba(16, 185, 129, 0.12),
-            transparent 40%
+          url("https://images.unsplash.com/photo-1519692933481-e162a57d6721?auto=format&fit=crop&w=1920&q=85");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+      }
+
+      html:not(.dark) body {
+        background-color: #e2e8f0;
+        background-image:
+          linear-gradient(
+            180deg,
+            rgba(241, 245, 249, 0.84) 0%,
+            rgba(226, 232, 240, 0.92) 100%
           ),
-          url("https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1920&q=80");
+          url("https://images.unsplash.com/photo-1519692933481-e162a57d6721?auto=format&fit=crop&w=1920&q=85");
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
@@ -84,16 +95,12 @@
     </style>
   </head>
   <body
-    class="bg-clima bg-slate-100 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors relative"
+    class="text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors"
   >
-    <div
-      class="fixed inset-0 -z-10 bg-slate-100/90 dark:bg-[#070b14]/88 backdrop-blur-[2px] transition-colors"
-    ></div>
-
     <div class="w-full max-w-3xl mx-auto px-4 py-6 space-y-6 animate-enter">
       <!-- Cabeçalho -->
       <header
-        class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white/80 dark:bg-slate-900/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-lg"
+        class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-white/90 dark:bg-slate-950/75 backdrop-blur-md border border-slate-300/80 dark:border-slate-800/90 shadow-xl"
       >
         <div>
           <a
@@ -104,13 +111,13 @@
           </a>
           <h1
             id="titulo-evento"
-            class="text-xl sm:text-2xl font-extrabold tracking-tight"
+            class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white"
           >
             Evento ao Ar Livre
           </h1>
           <p
             id="subtitulo-local"
-            class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"
+            class="text-xs text-slate-600 dark:text-slate-300 mt-0.5"
           >
             Carregando previsão do local...
           </p>
@@ -118,7 +125,7 @@
         <button
           id="btn-tema"
           type="button"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 hover:border-sky-500/50 transition"
+          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-sky-400 transition"
         >
           ☀️ / 🌙 Tema
         </button>
@@ -126,13 +133,13 @@
 
       <!-- Controles do Evento -->
       <div
-        class="p-5 rounded-2xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-lg space-y-3"
+        class="p-5 rounded-2xl bg-white/90 dark:bg-slate-950/75 backdrop-blur-md border border-slate-300/80 dark:border-slate-800/90 shadow-xl space-y-3"
       >
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label
               for="input-nome"
-              class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
             >
               Nome do evento
             </label>
@@ -140,13 +147,13 @@
               id="input-nome"
               type="text"
               value="Churrasco & Resenha"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
             />
           </div>
           <div>
             <label
               for="input-local"
-              class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
             >
               Cidade / Local
             </label>
@@ -154,19 +161,19 @@
               id="input-local"
               type="text"
               value="Diadema"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
             />
           </div>
           <div>
             <label
               for="select-dia"
-              class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"
+              class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
             >
               Dia
             </label>
             <select
               id="select-dia"
-              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50/90 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500"
             ></select>
           </div>
         </div>
@@ -175,14 +182,14 @@
           <button
             id="btn-atualizar"
             type="button"
-            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-sky-600 to-cyan-600 hover:from-sky-500 hover:to-cyan-500 text-white shadow-md shadow-sky-600/20 hover:-translate-y-0.5 transition"
+            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-sky-500/20 hover:-translate-y-0.5 transition"
           >
             Atualizar previsão
           </button>
           <button
             id="btn-copiar"
             type="button"
-            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md shadow-emerald-600/20 hover:-translate-y-0.5 transition"
+            class="px-4 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20 hover:-translate-y-0.5 transition"
           >
             📲 Copiar Resumo para WhatsApp
           </button>
@@ -205,7 +212,7 @@
     <!-- Rodapé / Assinatura FM WebDev -->
     <footer class="w-full max-w-3xl mx-auto px-4 pb-6 pt-2">
       <div
-        class="p-4 rounded-2xl bg-white/75 dark:bg-slate-900/65 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400"
+        class="p-4 rounded-2xl bg-white/85 dark:bg-slate-950/75 backdrop-blur-md border border-slate-300/80 dark:border-slate-800/90 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300 shadow-lg"
       >
         <span>TempoCerto © 2026 — Inteligência climática prática</span>
         <span>
@@ -258,12 +265,12 @@
 
       function corRiscoTurno(risco) {
         if (risco === "ALTO") {
-          return "border-red-500/60 bg-red-50/90 dark:bg-red-950/35 backdrop-blur-md";
+          return "border-red-500/70 bg-red-50/95 dark:bg-red-950/75 text-slate-900 dark:text-white backdrop-blur-md";
         }
         if (risco === "MODERADO") {
-          return "border-amber-500/60 bg-amber-50/90 dark:bg-amber-950/35 backdrop-blur-md";
+          return "border-amber-500/70 bg-amber-50/95 dark:bg-amber-950/75 text-slate-900 dark:text-white backdrop-blur-md";
         }
-        return "border-emerald-500/60 bg-emerald-50/90 dark:bg-emerald-950/35 backdrop-blur-md";
+        return "border-emerald-500/70 bg-emerald-50/95 dark:bg-emerald-950/75 text-slate-900 dark:text-white backdrop-blur-md";
       }
 
       btnTema.addEventListener("click", () => {
@@ -297,13 +304,13 @@
         listaTurnos.innerHTML = (dia.turnos || [])
           .map(
             (t) => `
-          <div class="p-4 rounded-2xl border shadow-md hover:-translate-y-0.5 transition ${corRiscoTurno(t.risco)}">
+          <div class="p-4 rounded-2xl border shadow-lg hover:-translate-y-0.5 transition ${corRiscoTurno(t.risco)}">
             <div class="flex items-center justify-between">
               <h2 class="font-extrabold text-base">${escapeHtml(t.turno)}</h2>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/15">Plano B: ${escapeHtml(t.risco)}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black/20">Plano B: ${escapeHtml(t.risco)}</span>
             </div>
-            <p class="text-xs mt-2.5 font-medium leading-relaxed">${escapeHtml(t.dica)}</p>
-            <dl class="mt-3 pt-3 border-t border-black/10 grid grid-cols-2 gap-2 text-xs font-mono">
+            <p class="text-xs mt-2.5 font-medium leading-relaxed opacity-95">${escapeHtml(t.dica)}</p>
+            <dl class="mt-3 pt-3 border-t border-current/15 grid grid-cols-2 gap-2 text-xs font-mono">
               <div>Chuva: <strong>${escapeHtml(t.prob_chuva)}%</strong> (${escapeHtml(t.chuva_total_mm)}mm)</div>
               <div>Sensação: <strong>${escapeHtml(t.sensacao_termica)}°C</strong></div>
               <div>Vento: <strong>${escapeHtml(t.vento_kmh)} km/h</strong></div>
