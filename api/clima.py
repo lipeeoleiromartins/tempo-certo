@@ -174,7 +174,7 @@ def calcular_logistica(hourly, agora_local):
     hora_pico_vento = horas[idx_pico_vento].split("T")[1]
 
     extra_termico = (
-        f" Queda/variacao de {variacao_temp}°C ({min_temp}°C a {max_temp}°C) na janela."
+        f" Variação de {variacao_temp}°C ({min_temp}°C a {max_temp}°C) na janela."
         if variacao_temp >= 4
         else f" Temperatura entre {min_temp}°C e {max_temp}°C."
     )
@@ -283,15 +283,26 @@ def calcular_eventos(hourly):
 
             if prob >= 60 or chuva >= 3.0 or vento >= 45:
                 risco = "ALTO"
-                dica = (
-                    f"Plano B obrigatório: pico de chuva {prob}% ({chuva:.1f} mm) "
-                    f"por volta das {hora_pico} ou rajadas de {vento:.0f} km/h."
-                )
+                if vento >= 45 and prob < 60 and chuva < 3.0:
+                    dica = (
+                        f"Plano B obrigatório: rajadas fortes de até {vento:.0f} km/h "
+                        f"no turno (chuva máx. {prob}%)."
+                    )
+                elif chuva >= 3.0:
+                    dica = (
+                        f"Plano B obrigatório: chuva acumulada de {chuva:.1f} mm "
+                        f"({prob}% de chance, pico perto das {hora_pico})."
+                    )
+                else:
+                    dica = (
+                        f"Plano B obrigatório: alta chance de chuva ({prob}%) "
+                        f"perto das {hora_pico}, mesmo com volume baixo ({chuva:.1f} mm)."
+                    )
             elif prob >= 30 or chuva >= 0.5:
                 risco = "MODERADO"
                 dica = (
-                    f"Cobertura de apoio recomendada: maior chance de chuva ({prob}%, "
-                    f"{chuva:.1f} mm) perto das {hora_pico}."
+                    f"Cobertura de apoio recomendada: chance de chuva de {prob}% "
+                    f"({chuva:.1f} mm) perto das {hora_pico}."
                 )
             else:
                 risco = "BAIXO"

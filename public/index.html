@@ -288,16 +288,10 @@
               DEMANDA: --
             </span>
           </div>
-          <h2
-            id="titulo-semaforo"
-            class="text-2xl font-extrabold tracking-tight"
-          >
+          <h2 id="titulo-semaforo" class="text-2xl font-extrabold tracking-tight">
             --
           </h2>
-          <p
-            id="resumo-semaforo"
-            class="text-sm mt-1.5 opacity-95 leading-relaxed"
-          >
+          <p id="resumo-semaforo" class="text-sm mt-1.5 opacity-95 leading-relaxed">
             --
           </p>
           <p
@@ -335,7 +329,9 @@
             >
               Sugestão para sua rota
             </p>
-            <span class="text-[11px] text-amber-700/80 dark:text-amber-200/70">
+            <span
+              class="text-[11px] text-amber-700/80 dark:text-amber-200/70"
+            >
               Equipamentos
             </span>
           </div>
@@ -379,20 +375,35 @@
             </div>
           </div>
 
-          <button
-            id="btn-copiar-evento"
-            type="button"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20 hover:-translate-y-0.5 transition"
-          >
-            📲 Copiar Resumo para WhatsApp
-          </button>
-          <p
-            id="feedback-copiar"
-            class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden"
-          >
-            Resumo copiado! Cole no grupo do evento.
-          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              id="btn-copiar-evento"
+              type="button"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20 hover:-translate-y-0.5 transition"
+            >
+              📲 Copiar Resumo para WhatsApp
+            </button>
+            <a
+              id="link-pagina-evento"
+              href="/evento"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-sky-700 dark:text-sky-300 border border-slate-300 dark:border-slate-700 transition"
+            >
+              ↗ Abrir página do evento
+            </a>
+            <p
+              id="feedback-copiar"
+              class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden"
+            >
+              Resumo copiado! Cole no grupo do evento.
+            </p>
+          </div>
         </div>
+
+        <!-- Resumo Rápido do Dia Selecionado -->
+        <div
+          id="resumo-dia-evento"
+          class="p-4 rounded-2xl bg-white/85 dark:bg-slate-950/70 backdrop-blur-md border border-slate-300/80 dark:border-slate-800/90 shadow-lg text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2"
+        ></div>
 
         <!-- Cards por Turno -->
         <div
@@ -495,9 +506,7 @@
       const btnTema = document.getElementById("btn-tema");
       const formBusca = document.getElementById("form-busca");
       const inputCidade = document.getElementById("input-cidade");
-      const btnMinhaLocalizacao = document.getElementById(
-        "btn-minha-localizacao",
-      );
+      const btnMinhaLocalizacao = document.getElementById("btn-minha-localizacao");
       const listaSugestoes = document.getElementById("lista-sugestoes");
       const tabEntregas = document.getElementById("tab-entregas");
       const tabEventos = document.getElementById("tab-eventos");
@@ -647,6 +656,17 @@
         renderAfiliados("lista-afiliado-entregas", log.afiliado_categoria);
       }
 
+      function melhorTurnoDoDia(turnos = []) {
+        const pesoRisco = { BAIXO: 1, MODERADO: 2, ALTO: 3 };
+        if (!turnos.length) return "—";
+        const ordenado = [...turnos].sort((a, b) => {
+          const rDiff = (pesoRisco[a.risco] || 9) - (pesoRisco[b.risco] || 9);
+          if (rDiff !== 0) return rDiff;
+          return (a.prob_chuva || 0) - (b.prob_chuva || 0);
+        });
+        return `${ordenado[0].turno} (Plano B: ${ordenado[0].risco})`;
+      }
+
       function renderEventos(dias, idxDia = 0) {
         if (!Array.isArray(dias) || !dias.length) return;
 
@@ -663,6 +683,29 @@
           .join("");
 
         const dia = dias[indiceValido];
+        const nomeEvento =
+          document.getElementById("input-nome-evento")?.value.trim() ||
+          "Churrasco & Resenha";
+        const cidadeNome = dadosAtual?.local?.nome || inputCidade.value.trim();
+
+        const linkPaginaEvento = document.getElementById("link-pagina-evento");
+        if (linkPaginaEvento) {
+          linkPaginaEvento.href = `/evento?nome=${encodeURIComponent(nomeEvento)}&local=${encodeURIComponent(cidadeNome)}&dia=${indiceValido}`;
+        }
+
+        const resumoDiaEl = document.getElementById("resumo-dia-evento");
+        if (resumoDiaEl) {
+          const melhorTurno = melhorTurnoDoDia(dia.turnos || []);
+          resumoDiaEl.innerHTML = `
+            <span class="font-semibold text-slate-700 dark:text-slate-200">
+              Janela mais favorável: <strong class="text-emerald-600 dark:text-emerald-400">${escapeHtml(melhorTurno)}</strong>
+            </span>
+            <span class="font-mono text-xs text-slate-600 dark:text-slate-300">
+              Chuva máx: <strong>${escapeHtml(dia.maior_prob_chuva)}%</strong> • Sens. máx: <strong>${escapeHtml(dia.sensacao_max)}°C</strong>
+            </span>
+          `;
+        }
+
         const container = document.getElementById("turnos-evento");
 
         container.innerHTML = (dia.turnos || [])
@@ -687,6 +730,12 @@
 
         renderAfiliados("lista-afiliado-eventos", dia.afiliado_categoria);
       }
+
+      document.getElementById("input-nome-evento").addEventListener("input", () => {
+        if (dadosAtual?.eventos) {
+          renderEventos(dadosAtual.eventos, Number(selectDiaEvento.value || 0));
+        }
+      });
 
       selectDiaEvento.addEventListener("change", (e) => {
         if (dadosAtual?.eventos) {
@@ -779,19 +828,12 @@
       });
 
       document.addEventListener("click", (e) => {
-        if (
-          !formBusca.contains(e.target) &&
-          !listaSugestoes.contains(e.target)
-        ) {
+        if (!formBusca.contains(e.target) && !listaSugestoes.contains(e.target)) {
           esconderSugestoes();
         }
       });
 
-      async function carregarClima({
-        cidade = "Diadema",
-        lat = null,
-        lon = null,
-      } = {}) {
+      async function carregarClima({ cidade = "Diadema", lat = null, lon = null } = {}) {
         const textoLocal = document.getElementById("texto-local");
         const textoStatus = document.getElementById("texto-status");
         const diaSelecionado = Number(selectDiaEvento.value || 0);
@@ -816,9 +858,7 @@
           dadosAtual = data;
           inputCidade.value = data.local.nome || cidade;
           const estadoTxt = data.local.estado ? `, ${data.local.estado}` : "";
-          const horaTxt = data.hora_referencia
-            ? ` • ${data.hora_referencia}`
-            : "";
+          const horaTxt = data.hora_referencia ? ` • ${data.hora_referencia}` : "";
           textoLocal.textContent = `📍 ${data.local.nome}${estadoTxt}${horaTxt}`;
           textoStatus.textContent = `Lat ${data.local.lat.toFixed(2)}, Lon ${data.local.lon.toFixed(2)}`;
 
